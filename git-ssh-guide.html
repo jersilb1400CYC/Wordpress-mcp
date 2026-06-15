@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Git / GitHub Two-Account Reference</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #f0f2f5;
+      color: #1a1a2e;
+      line-height: 1.6;
+      padding: 24px 16px 48px;
+    }
+
+    /* ── Header ── */
+    .page-header {
+      text-align: center;
+      max-width: 860px;
+      margin: 0 auto 36px;
+    }
+    .page-header h1 {
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 800;
+      color: #1a1a2e;
+      letter-spacing: -0.5px;
+    }
+    .page-header p {
+      margin-top: 8px;
+      color: #555;
+      font-size: 1rem;
+    }
+    .account-pills {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    .pill-cyc  { background: #dbeafe; color: #1d4ed8; border: 1.5px solid #93c5fd; }
+    .pill-grace { background: #dcfce7; color: #15803d; border: 1.5px solid #86efac; }
+    .pill-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .pill-cyc  .pill-dot { background: #2563eb; }
+    .pill-grace .pill-dot { background: #16a34a; }
+
+    /* ── Layout ── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
+      gap: 20px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .grid-full { grid-column: 1 / -1; }
+
+    /* ── Cards ── */
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 16px 20px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-header h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .card-header .step-badge {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      color: #fff;
+    }
+    .card-body { padding: 0 20px 20px; }
+
+    /* Header accent colours */
+    .accent-setup   { background: #f8f4ff; border-top: 4px solid #7c3aed; }
+    .accent-setup   .card-header { background: #f3eeff; }
+    .accent-setup   .step-badge  { background: #7c3aed; }
+    .accent-setup   .card-header h2 { color: #5b21b6; }
+
+    .accent-clone   { background: #fff; border-top: 4px solid #64748b; }
+    .accent-clone   .card-header { background: #f8fafc; }
+    .accent-clone   .step-badge  { background: #475569; }
+    .accent-clone   .card-header h2 { color: #334155; }
+
+    .accent-remote  { background: #fff; border-top: 4px solid #0891b2; }
+    .accent-remote  .card-header { background: #f0fbff; }
+    .accent-remote  .step-badge  { background: #0891b2; }
+    .accent-remote  .card-header h2 { color: #0e7490; }
+
+    .accent-identity { background: #fff; border-top: 4px solid #d97706; }
+    .accent-identity .card-header { background: #fffbeb; }
+    .accent-identity .step-badge  { background: #d97706; }
+    .accent-identity .card-header h2 { color: #92400e; }
+
+    .accent-cmds    { background: #fff; border-top: 4px solid #374151; }
+    .accent-cmds    .card-header { background: #f9fafb; }
+    .accent-cmds    .step-badge  { background: #374151; }
+    .accent-cmds    .card-header h2 { color: #111827; }
+
+    .accent-switch  { background: #fff; border-top: 4px solid #be185d; }
+    .accent-switch  .card-header { background: #fdf2f8; }
+    .accent-switch  .step-badge  { background: #be185d; }
+    .accent-switch  .card-header h2 { color: #9d174d; }
+
+    /* ── Sub-section labels ── */
+    .label {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+      margin-top: 14px;
+    }
+    .label-cyc   { background: #dbeafe; color: #1d4ed8; }
+    .label-grace { background: #dcfce7; color: #15803d; }
+    .label-both  { background: #f3f4f6; color: #374151; }
+    .label-note  { background: #fef3c7; color: #92400e; }
+
+    /* ── Code blocks ── */
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-family: "SF Mono", "Fira Code", "Fira Mono", "Roboto Mono", Menlo, monospace;
+      font-size: 0.82rem;
+      line-height: 1.65;
+      overflow-x: auto;
+      margin-top: 4px;
+      white-space: pre;
+      tab-size: 2;
+    }
+    pre.cyc-block   { border-left: 3px solid #3b82f6; }
+    pre.grace-block { border-left: 3px solid #22c55e; }
+    pre.neutral     { border-left: 3px solid #64748b; }
+    pre.config-block { border-left: 3px solid #a78bfa; }
+
+    /* Syntax hints inside pre */
+    .cm { color: #94a3b8; font-style: italic; }  /* comment  */
+    .kw { color: #7dd3fc; }                       /* keyword  */
+    .st { color: #86efac; }                       /* string   */
+    .va { color: #fcd34d; }                       /* variable */
+
+    /* ── Command grid for reference section ── */
+    .cmd-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .cmd-item {
+      background: #0f172a;
+      border-radius: 8px;
+      padding: 10px 14px;
+      border-left: 3px solid #64748b;
+    }
+    .cmd-item code {
+      display: block;
+      font-family: "SF Mono", "Fira Code", Menlo, monospace;
+      font-size: 0.8rem;
+      color: #7dd3fc;
+      margin-bottom: 3px;
+    }
+    .cmd-item span {
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+
+    /* ── Switch reminder ── */
+    .switch-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .switch-card {
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+    }
+    .switch-card.cyc-sw {
+      background: #eff6ff;
+      border: 2px solid #93c5fd;
+    }
+    .switch-card.grace-sw {
+      background: #f0fdf4;
+      border: 2px solid #86efac;
+    }
+    .switch-card .sw-host {
+      font-family: "SF Mono", Menlo, monospace;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      display: inline-block;
+      margin-bottom: 8px;
+    }
+    .cyc-sw .sw-host  { background: #dbeafe; color: #1d4ed8; }
+    .grace-sw .sw-host { background: #dcfce7; color: #15803d; }
+    .switch-card p { font-size: 0.82rem; color: #555; }
+    .switch-card strong { display: block; font-size: 0.95rem; margin-bottom: 4px; color: #1a1a2e; }
+
+    /* ── Dividers ── */
+    .divider {
+      border: none;
+      border-top: 1px solid #e5e7eb;
+      margin: 14px 0;
+    }
+
+    p.note {
+      font-size: 0.8rem;
+      color: #6b7280;
+      margin-top: 10px;
+      background: #fef9c3;
+      border-radius: 6px;
+      padding: 8px 12px;
+      border-left: 3px solid #facc15;
+    }
+
+    /* ── Footer ── */
+    .page-footer {
+      text-align: center;
+      margin-top: 40px;
+      font-size: 0.78rem;
+      color: #9ca3af;
+    }
+
+    @media (max-width: 520px) {
+      .switch-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══ PAGE HEADER ══ -->
+  <header class="page-header">
+    <h1>Git / GitHub Two-Account Reference</h1>
+    <p>SSH-based account switching on macOS &mdash; keep your two identities clean and conflict-free.</p>
+    <div class="account-pills">
+      <div class="pill pill-cyc">
+        <span class="pill-dot"></span>
+        <strong>CYC</strong>&nbsp;&bull;&nbsp;jersilb1400cyc&nbsp;&bull;&nbsp;github-cyc
+      </div>
+      <div class="pill pill-grace">
+        <span class="pill-dot"></span>
+        <strong>Grace FM</strong>&nbsp;&bull;&nbsp;jersilb1400&nbsp;&bull;&nbsp;github-grace
+      </div>
+    </div>
+  </header>
+
+  <!-- ══ GRID ══ -->
+  <div class="grid">
+
+    <!-- ── 1. One-Time Setup ── -->
+    <div class="card accent-setup grid-full">
+      <div class="card-header">
+        <div class="step-badge">1</div>
+        <h2>One-Time Setup &mdash; SSH Config &amp; Key Tests</h2>
+      </div>
+      <div class="card-body">
+
+        <div class="label label-both">Paste into ~/.ssh/config</div>
+        <pre class="config-block"><span class="cm"># ── Changing Your City (CYC) ─────────────────────────</span>
+<span class="kw">Host</span> <span class="st">github-cyc</span>
+    HostName      github.com
+    User          git
+    IdentityFile  ~/.ssh/id_account1
+    IdentitiesOnly yes
+
+<span class="cm"># ── Grace FM ──────────────────────────────────────────</span>
+<span class="kw">Host</span> <span class="st">github-grace</span>
+    HostName      github.com
+    User          git
+    IdentityFile  ~/.ssh/id_account2
+    IdentitiesOnly yes</pre>
+
+        <hr class="divider" />
+
+        <div class="label label-cyc">Test CYC connection</div>
+        <pre class="cyc-block">ssh -T git@github-cyc</pre>
+
+        <div class="label label-grace">Test Grace connection</div>
+        <pre class="grace-block">ssh -T git@github-grace</pre>
+
+        <p class="note">
+          Expected response from GitHub: <em>"Hi jersilb1400cyc! You've successfully authenticated..."</em>
+          (or jersilb1400 for Grace). If you see a warning, run
+          <code style="background:#fef3c7;padding:1px 5px;border-radius:3px;">chmod 600 ~/.ssh/id_account1 ~/.ssh/id_account2</code>
+          and try again.
+        </p>
+      </div>
+    </div>
+
+    <!-- ── 2. Cloning ── -->
+    <div class="card accent-clone">
+      <div class="card-header">
+        <div class="step-badge">2</div>
+        <h2>Daily Use &mdash; Cloning Repos</h2>
+      </div>
+      <div class="card-body">
+        <p style="font-size:.85rem;color:#555;margin-bottom:10px;">
+          Replace <code style="background:#f1f5f9;padding:1px 6px;border-radius:4px;">ORG/repo-name</code> with the actual GitHub path.
+        </p>
+
+        <div class="label label-cyc">Clone as CYC (jersilb1400cyc)</div>
+        <pre class="cyc-block">git clone git@github-cyc:ORG/repo-name.git</pre>
+
+        <div class="label label-grace">Clone as Grace (jersilb1400)</div>
+        <pre class="grace-block">git clone git@github-grace:ORG/repo-name.git</pre>
+      </div>
+    </div>
+
+    <!-- ── 3. Existing Repos ── -->
+    <div class="card accent-remote">
+      <div class="card-header">
+        <div class="step-badge">3</div>
+        <h2>Daily Use &mdash; Existing Repos</h2>
+      </div>
+      <div class="card-body">
+        <p style="font-size:.85rem;color:#555;margin-bottom:10px;">
+          Already cloned? Update the remote so the correct key is used.
+        </p>
+
+        <div class="label label-cyc">Switch remote to CYC key</div>
+        <pre class="cyc-block">git remote set-url origin git@github-cyc:ORG/repo-name.git</pre>
+
+        <div class="label label-grace">Switch remote to Grace key</div>
+        <pre class="grace-block">git remote set-url origin git@github-grace:ORG/repo-name.git</pre>
+
+        <div class="label label-both">Verify</div>
+        <pre class="neutral">git remote -v</pre>
+      </div>
+    </div>
+
+    <!-- ── 4. Per-Repo Identity ── -->
+    <div class="card accent-identity">
+      <div class="card-header">
+        <div class="step-badge">4</div>
+        <h2>Per-Repo Identity</h2>
+      </div>
+      <div class="card-body">
+        <p style="font-size:.85rem;color:#555;margin-bottom:10px;">
+          Run these inside each repo so commits carry the right author.
+        </p>
+
+        <div class="label label-cyc">CYC identity</div>
+        <pre class="cyc-block">git config user.name  "Jeremy Silber"
+git config user.email "jeremy@changingyourcity.org"</pre>
+
+        <div class="label label-grace">Grace FM identity</div>
+        <pre class="grace-block">git config user.name  "Jeremy Silber"
+git config user.email "jeremy@gracefm.org"</pre>
+
+        <p class="note">
+          Omit <code style="background:#fef3c7;padding:1px 5px;border-radius:3px;">--global</code> intentionally &mdash;
+          these settings are local to the repo only.
+        </p>
+      </div>
+    </div>
+
+    <!-- ── 5. Common Git Commands ── -->
+    <div class="card accent-cmds grid-full">
+      <div class="card-header">
+        <div class="step-badge">5</div>
+        <h2>Common Git Commands &mdash; Quick Reference</h2>
+      </div>
+      <div class="card-body">
+        <div class="cmd-grid">
+
+          <div class="cmd-item">
+            <code>git status</code>
+            <span>Show changed / staged files</span>
+          </div>
+
+          <div class="cmd-item">
+            <code>git add .</code>
+            <span>Stage all changes in current dir</span>
+          </div>
+
+          <div class="cmd-item">
+            <code>git add &lt;file&gt;</code>
+            <span>Stage a specific file</span>
+          </div>
+
+          <div class="cmd-item">
+            <code>git commit -m "msg"</code>
+            <span>Commit with a message</span>
+          </div>
+
+          <div class="cmd-item">
+            <code>git push</code>
+            <span>Push current branch to remote</span>
+          </div>
+
+          <div class="cmd-item">
+            <code>git push -u origin &lt;branch&gt;</code>
+            <span>Push &amp; set upstream (first push)</span>
+          </div>
+
+          <div class="cmd-item">
+            <code>git pull</code>
+            <span>Fetch + merge remote changes</span>
+          </div>
+
+          <div class="cmd-item">
+            <code>git fetch</code>
+            <span>Download remote refs (no merge)</span>
+          </div>
+
+          <div class="cmd-item">
+            <code>git branch</code>
+            <span>List local branches</span>
+          </div>
+
+          <div class="cmd-item">
+            <code>git branch &lt;name&gt;</code>
+            <span>Create a new branch</span>
+          </div>
+
+          <div class="cmd-item">
+            <code>git checkout &lt;branch&gt;</code>
+            <span>Switch to a branch</span>
+          </div>
+
+          <div class="cmd-item">
+            <code>git checkout -b &lt;branch&gt;</code>
+            <span>Create &amp; switch in one step</span>
+          </div>
+
+          <div class="cmd-item">
+            <code>git merge &lt;branch&gt;</code>
+            <span>Merge branch into current</span>
+          </div>
+
+          <div class="cmd-item">
+            <code>git log --oneline</code>
+            <span>Compact commit history</span>
+          </div>
+
+          <div class="cmd-item">
+            <code>git diff</code>
+            <span>Unstaged changes</span>
+          </div>
+
+          <div class="cmd-item">
+            <code>git diff --staged</code>
+            <span>Staged (ready-to-commit) changes</span>
+          </div>
+
+          <div class="cmd-item">
+            <code>git stash</code>
+            <span>Temporarily shelve changes</span>
+          </div>
+
+          <div class="cmd-item">
+            <code>git stash pop</code>
+            <span>Restore last stash</span>
+          </div>
+
+          <div class="cmd-item">
+            <code>git remote -v</code>
+            <span>Show remote URLs</span>
+          </div>
+
+          <div class="cmd-item">
+            <code>git remote set-url origin &lt;url&gt;</code>
+            <span>Change remote URL</span>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 6. Switching Between Accounts ── -->
+    <div class="card accent-switch grid-full">
+      <div class="card-header">
+        <div class="step-badge">6</div>
+        <h2>Switching Between Accounts &mdash; The Golden Rule</h2>
+      </div>
+      <div class="card-body">
+        <div class="switch-grid">
+          <div class="switch-card cyc-sw">
+            <div class="sw-host">github-cyc</div>
+            <strong>Changing Your City repos</strong>
+            <p>jersilb1400cyc<br />jeremy@changingyourcity.org<br />Key: ~/.ssh/id_account1</p>
+          </div>
+          <div class="switch-card grace-sw">
+            <div class="sw-host">github-grace</div>
+            <strong>Grace FM repos</strong>
+            <p>jersilb1400<br />jeremy@gracefm.org<br />Key: ~/.ssh/id_account2</p>
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="label label-both">The only thing that changes between accounts</div>
+        <pre class="neutral"><span class="cm"># CYC repo URL pattern:</span>
+git@<span class="st">github-cyc</span>:ORG/repo.git
+
+<span class="cm"># Grace repo URL pattern:</span>
+git@<span class="st">github-grace</span>:ORG/repo.git</pre>
+
+        <p class="note">
+          The host alias (<strong>github-cyc</strong> vs <strong>github-grace</strong>) is the only difference.
+          SSH reads <code style="background:#fef3c7;padding:1px 5px;border-radius:3px;">~/.ssh/config</code>
+          and automatically selects the right key &mdash; no <code>ssh-add</code> juggling needed.
+        </p>
+      </div>
+    </div>
+
+  </div><!-- /grid -->
+
+  <footer class="page-footer">
+    Generated for jeremy@changingyourcity.org &mdash; Two-Account SSH Guide
+  </footer>
+
+</body>
+</html>
