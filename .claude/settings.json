@@ -1,0 +1,35 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Edit",
+      "Write",
+      "Glob",
+      "Grep",
+      "Bash(php -l:*)",
+      "Bash(php:*)",
+      "Bash(node --check:*)",
+      "Bash(node:*)",
+      "Bash(./scripts/verify.sh)",
+      "Bash(bash scripts/verify.sh)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git add:*)",
+      "Bash(find:*)",
+      "Bash(grep:*)"
+    ],
+    "deny": [
+      "Bash(rm:*)",
+      "Bash(git push:*)",
+      "Bash(composer install:*)",
+      "Bash(composer update:*)",
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      "Bash(wp eval:*)",
+      "Read(./vendor/**)",
+      "Edit(./vendor/**)",
+      "Write(./vendor/**)"
+    ]
+  }
+}
